@@ -10,7 +10,7 @@ FROM ${BASE}
 
 ARG VERSION
 RUN test -n "$VERSION" || (echo "build with --build-arg VERSION=<maribuild version>" && exit 1) \
- && pip install --no-cache-dir "bayis-maribuild[publish]==${VERSION}"
+ && pip install --break-system-packages --no-cache-dir "bayis-maribuild[publish]==${VERSION}"
 
 # Every cache under the mounted .cache, so downloads and compiled kernels persist
 # between containers and files belong to the user given with --user.
