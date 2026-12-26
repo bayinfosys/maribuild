@@ -72,6 +72,17 @@ Client and experimental models live in their own installed packages and register
 - An image for a model library is the maribuild image plus that library's model package, installed with `pip --require-hashes`.
 - A test with a small external package that registers a model, trains it, publishes it and loads the package again.
 
+## Architecture lineage
+
+The published decoder architectures from GPT-2 to Qwen3.6, each as a short subclass built from shared components, trained at the same size on the same data, so the effect of architecture is measured apart from data and compute.
+
+- Components: parallel attention and feed-forward blocks, multi-query attention, banded sparse attention, sliding-window attention, alternating local and global attention, partial rotary positions, logit soft-capping, bias-free linear layers.
+- Subclasses at the small and large dimensions: GPT-3 (alternating dense and banded attention), PaLM, Pythia, LLaMA, Llama 2, Mistral, Mixtral, Gemma 2, OLMo 2, with DeepSeek-V3 and Qwen3.6 from the Qwen-style item. Each docstring names the paper and the choices it reproduces; models whose architecture is unpublished (GPT-3.5, GPT-4, Claude) are left out.
+- A lineage plan training every subclass at 21M compute parameters on one environment, compared in one table and one set of curves.
+- Reference points from models with published training data: score Pythia-70M and the smallest OLMo checkpoints on the same test split, and train the Pythia-style subclass on the Pile subset that Pythia saw, where its licence allows.
+
+Depends: qwen-style-decoder, models-outside-the-core
+
 ## Model library template
 
 A repository holding only specifications and a run script, pinned to an image tag, as the starting point for a client's private model library.
