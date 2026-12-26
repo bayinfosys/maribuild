@@ -47,6 +47,66 @@ maribuild models inspect
 python -m http.server -d docs/models                 # then open http://localhost:8000
 ```
 
+## Common commands
+
+Every command takes a specification file. `--root` moves a stage's output away from `.cache`.
+
+### Data
+
+```bash
+maribuild data build specs/data/text.json         # prints the DataEnvironment file it wrote
+maribuild data build specs/data/dev.json          # the same sources at 2% of the caps, for quick checks
+maribuild data report                             # every environment under .cache/data
+maribuild data report text                        # one, by specification name or file stem
+```
+
+A training plan names its environment by file, `.cache/data/<name>-<id>.json`, as printed by `data build`. Builds that share a source share its files, so a new mix of downloaded sources builds in seconds.
+
+### Training
+
+```bash
+maribuild train run specs/training/gpt-sizes.json        # every run in the plan; finished runs are skipped
+maribuild train evaluate specs/training/gpt-sizes.json   # test-split bits per byte for finished runs
+maribuild train compare specs/training/gpt-sizes.json    # table, comparison.csv and curves.csv
+```
+
+An interrupted run resumes from its last checkpoint when the same command runs again. A run that has started appears in `compare` marked `(running)`, with its latest validation score.
+
+### Packages and diagrams
+
+```bash
+maribuild train publish specs/training/gpt-sizes.json              # every finished run
+maribuild train publish specs/training/gpt-sizes.json --run gpt-21m
+maribuild models list                                              # architectures with parameter counts
+maribuild models inspect                                           # graphs for every model into docs/models
+maribuild models inspect Gated --dimensions '{"n_layers": 4}'      # one model, at chosen dimensions
+python -m http.server -d docs/models                               # then open http://localhost:8000
+```
+
+### Several plans, unattended
+
+```bash
+export CUDA_VISIBLE_DEVICES=1                       # choose the GPU
+nohup sh -c 'for p in learning-rates gpt-sizes data-mix; do
+  maribuild train run specs/training/$p.json && maribuild train evaluate specs/training/$p.json
+done' > plans.log 2>&1 &
+
+grep "plan \|step " plans.log | tail                # progress
+tail -1 .cache/models/*/*/*/steps.jsonl             # latest step of every run
+```
+
+### Where things are written
+
+| Path | Contents |
+|---|---|
+| `.cache/data/<name>-<id>.json` | A `DataEnvironment` |
+| `.cache/data/reports/` | Data reports |
+| `.cache/data/raw/`, `.cache/data/sources/` | Fetched records, splits and token files, shared between environments |
+| `.cache/models/<environment>/<plan>/<run>-<hash>/` | A run: `specification.json`, `steps.jsonl`, `metrics.jsonl`, `checkpoint.pt`, `run.json`, `eval.json` |
+| `.cache/models/<environment>/<plan>/` | `comparison.csv` and `curves.csv` from `compare` |
+| `.cache/dist/<environment>/<plan>/<run>-<hash>/` | A package from `publish` |
+| `docs/models/` | Graphs and the viewer from `models inspect` |
+
 ## Models
 
 | Model | File | Change from its parent |
