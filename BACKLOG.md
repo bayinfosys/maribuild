@@ -18,6 +18,67 @@ Training plans name no data. `maribuild train run PLAN DATA` joins a plan to a d
 - Record the joined environment id in every run record; run directories stay `<environment>/<plan>/<run>-<hash>`.
 - Replace the data-mix plan with one plan run against several data specifications, and let `compare` tabulate one plan across environments.
 
+## Training cost
+
+A training plan prices itself from measured runs, so a quote for a model of any size and token budget comes from the same records as the results.
+
+- Record each run's GPU name and count in its `RunRecord`, beside the throughput already logged in `steps.jsonl`.
+- Add `maribuild train cost PLAN --gpu NAME --price PER_HOUR [--tokens-per-param R]`, printing compute parameters, tokens, FLOPs (6 x compute parameters x tokens), GPU-hours and cost for each run in the plan.
+- Take throughput from finished runs of the same model family and size on the named GPU; with none, use the GPU's peak bf16 rate at a stated utilisation, marked as an assumption in the output.
+- Report total parameters beside compute parameters, and the memory they need for weights, gradients and AdamW states (16 bytes per parameter), with the number of GPUs that memory implies.
+- A benchmark plan in `specs/training` (the 38M GPT and a 1B GPT, a few hundred steps each) to measure throughput on rented GPUs in the container.
+
+## Local data sources
+
+Client data enters an environment from files on disk, hashed, split and attested like the open sources.
+
+- A source that reads JSONL or Parquet files from a folder, with a text field and an optional group field named in the `DataSpecification`.
+- Record each file's SHA-256 in the environment in place of a Hub revision, so the environment id changes when any file does.
+- Group by the named field (a customer, a ticket thread, a document) so splits keep related records together.
+- A conversation record (a list of turns with roles) for post-training data, written with the existing chat specials.
+- Documentation for mounting a client's data folder read-only in the container.
+
+## Training objectives
+
+The objective is a field of the training specification, so one pipeline trains models other than next-token predictors, each with its own data records and metrics.
+
+- An `objective` field on `TrainingSpecification`, defaulting to causal language modelling; each objective names the record fields it reads, its loss and the metrics `evaluate` reports.
+- Masked language modelling with bidirectional attention, reported in masked-token bits per byte.
+- Sequence classification: a label field on records, a head on an encoder, and accuracy, macro F1 and calibration error in `eval.json`.
+- Token labelling: span labels on records, a per-token head, and span F1.
+- Encoder models as subclasses (a BERT-style encoder and a ModernBERT-style encoder at the small and large dimensions), and a plan that trains a ticket-routing classifier end to end.
+
+Depends: local-data-sources
+
+## Qwen-style decoder
+
+The modules of the Qwen3.6 family at small scale, proved against the transformers implementation and compared with `GPT` at matched compute.
+
+- RMSNorm, rotary positions with YaRN scaling, SwiGLU feed-forward blocks, grouped-query attention with QK-norm, and gated attention.
+- Gated DeltaNet in plain PyTorch, then with a chunked kernel; hybrid layer patterns (three DeltaNet layers to one attention layer).
+- Fine-grained MoE with a shared expert, and a multi-token prediction head whose loss is weighted into training.
+- A logit-equivalence test against a tiny transformers configuration, and export in that class's layout.
+- A plan comparing the Qwen-style model with `GPT` at 21M and 38M compute parameters.
+
+Depends: moe-variants-and-dispatch
+
+## Models outside the core
+
+Client and experimental models live in their own installed packages and register with maribuild by name, so the core holds shared components and the models that serve comparison or delivery. Model code arrives only by installation, never with weights.
+
+- A `maribuild.models` entry-point group: an installed package lists its model classes in its `pyproject.toml`, and `models list`, `models inspect` and training plans see them beside the built-in models.
+- Record the providing distribution's name, version and wheel hash in each `RunRecord` and package manifest.
+- Packages carry no code. `load_package` looks up the recorded distribution among installed packages and refuses to load when it is missing or its version or hash differs; it never downloads code.
+- An image for a model library is the maribuild image plus that library's model package, installed with `pip --require-hashes`.
+- A test with a small external package that registers a model, trains it, publishes it and loads the package again.
+
+## Model library template
+
+A repository holding only specifications and a run script, pinned to an image tag, as the starting point for a client's private model library.
+
+- A template repository with `specs/data`, `specs/training`, a container run script and a README naming the image version.
+- A check, run at the start of each command, that the specifications parse with the image's maribuild version.
+
 ## Evaluation environments
 
 Models trained on different data are scored on the same documents, which no training environment contains.
@@ -195,7 +256,6 @@ The domain sources from the specification, and a faster code source.
 - Common Pile subsets, Cosmopedia, CC OpenBooks, clinical guidelines, EDGAR 10-K filings and the insurance subset, HICRIC, Pile of Law (non-commercial), and the opt-in forum source.
 - Warn when a specification includes a non-commercial licence.
 - A code source with file contents included and per-language files, so Python downloads without scanning every language.
-- Custom sources from local files.
 
 ## Split checks
 
