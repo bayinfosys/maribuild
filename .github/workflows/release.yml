@@ -1,8 +1,7 @@
 name: release
 
-# Publishes to PyPI when a tag such as v0.1.0 is pushed, using PyPI trusted
-# publishing: PyPI accepts the upload because it comes from this workflow in
-# this repository, so no token is stored anywhere.
+# Runs on a version tag such as v0.1.1. setuptools_scm takes the package
+# version from the tag, so the tag is the only place a version is written.
 
 on:
   push:
@@ -12,35 +11,37 @@ jobs:
   tests:
     uses: ./.github/workflows/tests.yml
 
-  build:
+  package:
     needs: tests
     runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check the tag matches the package version
-        run: |
-          version=$(python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/maribuild/__init__.py').read())[1])")
-          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME does not match version $version"; exit 1; }
-      - run: pip install build twine
-      - run: python -m build
-      - run: twine check dist/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist/
 
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: pypi
-    permissions:
-      id-token: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Install build tools
+        run: pip install build twine
+
+      - name: Build
+        run: python -m build
+
+      - name: Check
+        run: twine check dist/*
+
+      - name: Publish
+        env:
+          TWINE_USERNAME: __token__
+          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+        run: twine upload dist/*
+
+      - name: Create GitHub release
+        run: gh release create ${{ github.ref_name }} dist/* --generate-notes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
