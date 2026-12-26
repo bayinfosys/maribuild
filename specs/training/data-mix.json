@@ -1,0 +1,24 @@
+{
+  "name": "data-mix",
+  "shared": {
+    "environment": ".cache/data/text-b5c9f16b726c.json",
+    "tokeniser": "tiktoken_gpt2",
+    "optimiser": {
+      "micro_batch": 8
+    },
+    "model": "maribuild.models.gpt:GPT"
+  },
+  "runs": [
+    {
+      "name": "gpt-21m-balanced"
+    },
+    {
+      "name": "gpt-21m-fineweb-90",
+      "environment": ".cache/data/text-fineweb-90-ENVIRONMENT_ID.json"
+    },
+    {
+      "name": "gpt-21m-wiki-90",
+      "environment": ".cache/data/text-wiki-90-ENVIRONMENT_ID.json"
+    }
+  ]
+}

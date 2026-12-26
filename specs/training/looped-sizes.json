@@ -1,0 +1,57 @@
+{
+  "name": "looped-sizes",
+  "shared": {
+    "environment": ".cache/data/text-b5c9f16b726c.json",
+    "tokeniser": "tiktoken_gpt2",
+    "optimiser": {
+      "micro_batch": 8
+    }
+  },
+  "runs": [
+    {
+      "name": "universal-5m",
+      "model": "maribuild.models.looped:UniversalTransformer",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 6,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "looped-5m",
+      "model": "maribuild.models.looped:Looped",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 8,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "gated-5m",
+      "model": "maribuild.models.looped:Gated",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 8,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "dory-5m",
+      "model": "maribuild.models.looped:Dory",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 8,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "inkling-2-mini-5m",
+      "model": "maribuild.models.looped:Inkling2Mini",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 8,
+        "n_heads": 4
+      }
+    }
+  ]
+}

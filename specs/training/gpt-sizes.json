@@ -4,13 +4,44 @@
     "environment": ".cache/data/text-b5c9f16b726c.json",
     "tokeniser": "tiktoken_gpt2",
     "model": "maribuild.models.gpt:GPT",
-    "optimiser": {"micro_batch": 8}
+    "optimiser": {
+      "micro_batch": 8
+    }
   },
   "runs": [
-    {"name": "gpt-5m", "dimensions": {"d_model": 256, "n_layers": 6, "n_heads": 4}},
-    {"name": "gpt-21m"},
-    {"name": "gpt-38m", "dimensions": {"d_model": 512, "n_layers": 12, "n_heads": 8},
-     "optimiser": {"lr": 2e-3}},
-    {"name": "post-norm-21m", "model": "maribuild.models.gpt:Transformer2017"}
+    {
+      "name": "gpt-5m",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 6,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "gpt-21m"
+    },
+    {
+      "name": "gpt-38m",
+      "dimensions": {
+        "d_model": 512,
+        "n_layers": 12,
+        "n_heads": 8
+      },
+      "optimiser": {
+        "lr": 0.002
+      }
+    },
+    {
+      "name": "post-norm-21m",
+      "model": "maribuild.models.gpt:Transformer2017"
+    },
+    {
+      "name": "post-norm-21m-warm",
+      "model": "maribuild.models.gpt:Transformer2017",
+      "optimiser": {
+        "lr": 0.0006,
+        "warmup": 0.1
+      }
+    }
   ]
 }

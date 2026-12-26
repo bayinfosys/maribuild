@@ -1,0 +1,42 @@
+{
+  "name": "learning-rates",
+  "shared": {
+    "environment": ".cache/data/text-b5c9f16b726c.json",
+    "tokeniser": "tiktoken_gpt2",
+    "optimiser": {
+      "micro_batch": 8
+    },
+    "model": "maribuild.models.gpt:GPT",
+    "dimensions": {
+      "d_model": 256,
+      "n_layers": 6,
+      "n_heads": 4
+    }
+  },
+  "runs": [
+    {
+      "name": "gpt-5m-lr-1e-3",
+      "optimiser": {
+        "lr": 0.001
+      }
+    },
+    {
+      "name": "gpt-5m-lr-3e-3",
+      "optimiser": {
+        "lr": 0.003
+      }
+    },
+    {
+      "name": "gpt-5m-lr-6e-3",
+      "optimiser": {
+        "lr": 0.006
+      }
+    },
+    {
+      "name": "gpt-5m-lr-1e-2",
+      "optimiser": {
+        "lr": 0.01
+      }
+    }
+  ]
+}

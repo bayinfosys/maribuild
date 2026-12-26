@@ -1,0 +1,62 @@
+{
+  "name": "moe-sizes",
+  "shared": {
+    "environment": ".cache/data/text-b5c9f16b726c.json",
+    "tokeniser": "tiktoken_gpt2",
+    "optimiser": {
+      "micro_batch": 8
+    },
+    "model": "maribuild.models.moe:MoE"
+  },
+  "runs": [
+    {
+      "name": "moe-5m",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 6,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "moe-38m",
+      "dimensions": {
+        "d_model": 512,
+        "n_layers": 12,
+        "n_heads": 8
+      },
+      "optimiser": {
+        "lr": 0.002
+      }
+    },
+    {
+      "name": "expert-tying-5m",
+      "model": "maribuild.models.shared_experts:ExpertTying",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 6,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "expert-tying-38m",
+      "model": "maribuild.models.shared_experts:ExpertTying",
+      "dimensions": {
+        "d_model": 512,
+        "n_layers": 12,
+        "n_heads": 8
+      },
+      "optimiser": {
+        "lr": 0.002
+      }
+    },
+    {
+      "name": "foil-5m",
+      "model": "maribuild.models.looped_moe:Foil",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 6,
+        "n_heads": 4
+      }
+    }
+  ]
+}

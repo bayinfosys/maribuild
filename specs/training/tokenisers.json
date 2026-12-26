@@ -1,0 +1,34 @@
+{
+  "name": "tokenisers",
+  "shared": {
+    "environment": ".cache/data/text-b5c9f16b726c.json",
+    "tokeniser": "tiktoken_gpt2",
+    "optimiser": {
+      "micro_batch": 8
+    },
+    "model": "maribuild.models.gpt:GPT"
+  },
+  "runs": [
+    {
+      "name": "gpt-5m-gpt2",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 6,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "gpt-5m-bytes",
+      "tokeniser": "bytes",
+      "dimensions": {
+        "d_model": 256,
+        "n_layers": 6,
+        "n_heads": 4
+      }
+    },
+    {
+      "name": "gpt-21m-bytes",
+      "tokeniser": "bytes"
+    }
+  ]
+}
