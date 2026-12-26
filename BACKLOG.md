@@ -8,6 +8,16 @@ Records written from now on name the environment, run and code version they belo
 - Identify a new package by the hash of its `manifest.json`.
 - Add `maribuild lineage PACKAGE`, which walks from a package back to its source revisions.
 
+## Data and plan join at run time
+
+Training plans name no data. `maribuild train run PLAN DATA` joins a plan to a data specification when the run starts, so plans carry no environment ids and no placeholders, and one plan runs unchanged against any data.
+
+- Remove `environment` from `TrainingPlan` and `TrainingSpecification`; `train run`, `evaluate`, `compare` and `publish` take a `DataSpecification` beside the plan.
+- At the start of each command, build the data specification or find its environment already built.
+- Pin source revisions in the data specifications in `specs/data`, so an environment id is computed without asking the Hub.
+- Record the joined environment id in every run record; run directories stay `<environment>/<plan>/<run>-<hash>`.
+- Replace the data-mix plan with one plan run against several data specifications, and let `compare` tabulate one plan across environments.
+
 ## Evaluation environments
 
 Models trained on different data are scored on the same documents, which no training environment contains.
