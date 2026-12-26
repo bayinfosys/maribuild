@@ -1,0 +1,21 @@
+{
+  "name": "architectures",
+  "shared": {
+    "environment": ".cache/data/text-b5c9f16b726c.json",
+    "tokeniser": "tiktoken_gpt2",
+    "optimiser": {"micro_batch": 8}
+  },
+  "runs": [
+    {"name": "moe", "model": "maribuild.models.moe:MoE"},
+    {"name": "expert-tying", "model": "maribuild.models.shared_experts:ExpertTying"},
+    {"name": "more", "model": "maribuild.models.shared_experts:MoRE"},
+    {"name": "unipool", "model": "maribuild.models.shared_experts:UniPool"},
+    {"name": "universal", "model": "maribuild.models.looped:UniversalTransformer"},
+    {"name": "looped", "model": "maribuild.models.looped:Looped"},
+    {"name": "gated", "model": "maribuild.models.looped:Gated"},
+    {"name": "dory", "model": "maribuild.models.looped:Dory"},
+    {"name": "inkling-2-mini", "model": "maribuild.models.looped:Inkling2Mini"},
+    {"name": "loom", "model": "maribuild.models.looped_moe:LOOM"},
+    {"name": "foil", "model": "maribuild.models.looped_moe:Foil"}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "baseline",
+  "shared": {
+    "environment": ".cache/data/text-b5c9f16b726c.json",
+    "tokeniser": "tiktoken_gpt2",
+    "optimiser": {"micro_batch": 8}
+  },
+  "runs": [
+    {"name": "gpt", "model": "maribuild.models.gpt:GPT"}
+  ]
+}

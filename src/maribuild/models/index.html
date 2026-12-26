@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Models</title>
+<style>
+  :root { --bg: #fafaf8; --fg: #1d1d1b; --muted: #6b6b66; --line: #d9d8d2; --box: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ecebe6; --muted: #9b9a94; --line: #34332f; --box: #1f1f1d; }
+  }
+  body { margin: 0; padding: 24px 32px; background: var(--bg); color: var(--fg);
+         font: 14px/1.45 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+  .intro { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+  .list { display: grid; gap: 10px; max-width: 900px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--box);
+           border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  a.card:hover { border-color: var(--muted); }
+  .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .name { font-weight: 600; font-size: 15px; }
+  .bases, .facts { color: var(--muted); font-size: 12.5px; }
+  .facts { font-family: ui-monospace, monospace; margin-top: 6px; }
+  .doc { margin-top: 4px; }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Models</h1>
+<p class="intro">Data-flow graphs of every model in the package, written by
+maribuild models inspect. Choose one to see its diagram.</p>
+<div class="list" id="list"><p class="empty">Loading.</p></div>
+<script>
+const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n);
+function first(doc) {
+  return doc.replace(/\s+/g, " ").split(/[.:]\s+(?=[A-Z])/)[0];
+}
+fetch("index.json")
+  .then(r => r.json())
+  .then(entries => {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+    for (const e of entries) {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = "viewer.html?model=" + encodeURIComponent(e.name);
+      const head = document.createElement("div");
+      head.className = "head";
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = e.model.replace("maribuild.models.", "");
+      const bases = document.createElement("span");
+      bases.className = "bases";
+      bases.textContent = e.bases.length ? "inherits " + e.bases.join(", ") : "";
+      head.append(name, bases);
+      const doc = document.createElement("div");
+      doc.className = "doc";
+      doc.textContent = first(e.doc);
+      const facts = document.createElement("div");
+      facts.className = "facts";
+      const p = e.parameters;
+      facts.textContent = `${fmt(p.stored)} stored  ${fmt(p.active)} active  ` +
+        `${fmt(p.non_embedding)} non-embedding` + (e.passes > 1 ? `  loops ${e.passes}x` : "");
+      a.append(head, doc, facts);
+      list.appendChild(a);
+    }
+  })
+  .catch(() => document.getElementById("list").innerHTML =
+    '<p class="empty">Could not load index.json. Serve this folder over HTTP, for example ' +
+    'python -m http.server -d docs/models.</p>');
+</script>
+</body>
+</html>

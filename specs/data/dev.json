@@ -1,0 +1,13 @@
+{
+  "name": "dev",
+  "sources": [
+    {"name": "fineweb_edu", "weight": 0.4, "max_bytes": 20000000},
+    {"name": "wikipedia_en", "weight": 0.3, "max_bytes": 15000000},
+    {"name": "common_pile_stackv2", "weight": 0.3, "max_bytes": 15000000}
+  ],
+  "split": {"val": 0.005, "test": 0.005, "seed": 0},
+  "tokenisers": [
+    {"name": "tiktoken_gpt2"},
+    {"name": "bytes"}
+  ]
+}
