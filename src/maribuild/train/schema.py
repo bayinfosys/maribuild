@@ -48,7 +48,7 @@ class RunRecord(BaseModel):
     run: str                          # ROOT/<environment>/<name>-<hash>
     specification: TrainingSpecification
     environment_id: str
-    code_version: str                 # git commit, or "none" outside a repository
+    code_version: str                 # maribuild package version
     parameters: dict[str, int]        # stored, active, non_embedding, compute, trainable
     tokens: int
     steps: int

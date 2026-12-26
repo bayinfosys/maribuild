@@ -12,7 +12,6 @@ import importlib
 import json
 import logging
 import math
-import subprocess
 import time
 from pathlib import Path
 
@@ -46,9 +45,10 @@ def load_environment(path: Path, tokeniser: str) -> DataEnvironment:
 
 
 def code_version() -> str:
-    out = subprocess.run(["git", "describe", "--always", "--dirty"],
-                         capture_output=True, text=True, cwd=Path(__file__).parent)
-    return out.stdout.strip() or "none"
+    """The installed maribuild package version, which names the release (and the
+    container image) that produced a record."""
+    import maribuild
+    return maribuild.__version__
 
 
 @torch.no_grad()

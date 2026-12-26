@@ -107,6 +107,39 @@ tail -1 .cache/models/*/*/*/steps.jsonl             # latest step of every run
 | `.cache/dist/<environment>/<plan>/<run>-<hash>/` | A package from `publish` |
 | `docs/models/` | Graphs and the viewer from `models inspect` |
 
+## Running in a container
+
+Each release also publishes an image, `ghcr.io/bayinfosys/maribuild:<version>` (and `:latest`), built on PyTorch's CUDA runtime image. The image holds code only; specifications and `.cache` are mounted from the host, so data, runs and packages stay on disk between containers and a run resumes in a new container. Running it needs the NVIDIA Container Toolkit on the host.
+
+```bash
+IMAGE=ghcr.io/bayinfosys/maribuild:latest
+alias maribuild-docker='docker run --rm --gpus all --user $(id -u):$(id -g) \
+  -v $PWD/specs:/work/specs:ro -v $PWD/.cache:/work/.cache $IMAGE'
+mkdir -p .cache
+```
+
+Train one model, from data to package:
+
+```bash
+maribuild-docker data build specs/data/text.json
+maribuild-docker train run specs/training/baseline.json
+maribuild-docker train evaluate specs/training/baseline.json
+maribuild-docker train publish specs/training/baseline.json
+```
+
+Other ways to run it:
+
+```bash
+docker run --rm --gpus '"device=1"' ...                      # a chosen GPU
+docker run --rm -e HF_TOKEN ...                              # pass a Hugging Face token to data builds
+docker run -d --name gpt-sizes --gpus all ... $IMAGE \
+  train run specs/training/gpt-sizes.json                     # in the background; docker logs -f gpt-sizes
+-v $HOME/my-specs:/work/specs:ro                              # specifications kept anywhere
+docker build --build-arg VERSION=0.1.2 -t maribuild .         # build the image locally from a released version
+```
+
+The image sets every cache (Hub downloads, tiktoken encodings, compiled kernels) under the mounted `.cache`, so `torch.compile` reuses its kernels across containers, and `--user` keeps the files owned by you.
+
 ## Models
 
 | Model | File | Change from its parent |

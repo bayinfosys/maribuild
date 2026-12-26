@@ -19,7 +19,9 @@ def rows(record):
 
 
 def test_validation_loss_falls(spec, tmp_path):
+    import maribuild
     record = train(spec, tmp_path)
+    assert record.code_version == maribuild.__version__
     history = rows(record)
     assert record.steps == history[-1]["step"]
     assert history[-1]["val_bpb"] < 0.8 * history[0]["val_bpb"]
