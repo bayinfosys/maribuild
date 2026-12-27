@@ -83,6 +83,18 @@ The published decoder architectures from GPT-2 to Qwen3.6, each as a short subcl
 
 Depends: qwen-style-decoder, models-outside-the-core
 
+## Model names and run index
+
+Names are derived from the records, and an index over the records answers questions about runs, so nothing has to be encoded in a name by hand and publishing works from a run id.
+
+- `modelname()` on `TrainingSpecification`, `RunRecord` and package manifests: the model family, compute parameters to two significant figures, the tokeniser, the environment name, the objective and the tokens-per-parameter ratio, joined in that order, then six characters of the specification hash (`gpt-21m-gpt2-text-clm-20x-a3f9c1`). The readable part places a run among similar ones; the hash identifies it. `name` in plans becomes an optional label.
+- Compute parameters for the name are measured on the meta device, so a name exists before training starts.
+- `maribuild index [--root]` builds a SQLite file under `.cache` from every `specification.json`, `run.json`, `eval.json` and package manifest, with tables for environments, runs, evaluations and packages and their links. The JSON records stay the source; the index is rebuilt from them and can be deleted.
+- `maribuild query SQL` and a few named queries (runs of a plan, runs on an environment, compare runs) over the index, printing tables or JSON, for people and for agents.
+- `maribuild train publish RUN_ID [--name LABEL]`: one repository per label, each run or checkpoint a revision named from `modelname()` and its step, and the full attribute set in the model card YAML.
+
+Depends: record-identifiers
+
 ## Model library template
 
 A repository holding only specifications and a run script, pinned to an image tag, as the starting point for a client's private model library.
